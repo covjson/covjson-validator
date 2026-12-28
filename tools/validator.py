@@ -196,8 +196,13 @@ def validate_range(ndarr,axisNames:List[List[str]]=None,
                 validate_range(loadStringDocument(url),axisNames,None,catEncodingValues,ndarr["dataType"])
                 
 def validate_parameter(param)->List[int]|None:
-    "Validates the categoryEncoding member"
-    
+    "Validates Parameter semantic constraints beyond JSON Schema"
+
+    if "unit" in param and "categories" in param.get("observedProperty", {}):
+        raise jsonschema.ValidationError(
+            "Parameter object MUST NOT have a 'unit' member if 'observedProperty' has a 'categories' member"
+        )
+
     if not "categoryEncoding" in param: 
         return None
     
