@@ -5,6 +5,8 @@ import argparse
 import os
 import json
 import jsonschema
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
 import requests
 from typing import Dict,List,Tuple
 from uritemplate import URITemplate
@@ -43,10 +45,13 @@ def create_custom_validator(schema_id, schema_store=None):
         schema_store = create_schema_store()
     schema = schema_store[schema_id]
 
-    resolver = jsonschema.RefResolver(None, referrer=None, store=schema_store)
+    registry = Registry().with_resources(
+        (uri, Resource.from_contents(subschema, default_specification=DRAFT202012))
+        for uri, subschema in schema_store.items()
+    )
     # TODO: should be able to use validator_for(schema) to get an appropriate
     # validator, but the resulting validator doesn't seem to work
-    validator = jsonschema.validators.Draft202012Validator(schema, resolver=resolver)
+    validator = jsonschema.validators.Draft202012Validator(schema, registry=registry)
 
     return validator
 

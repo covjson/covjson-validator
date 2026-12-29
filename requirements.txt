@@ -1,4 +1,5 @@
-jsonschema
+jsonschema>=4.18.0
+referencing
 exhaust
 pytest
 requests
